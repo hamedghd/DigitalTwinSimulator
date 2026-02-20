@@ -8,6 +8,12 @@ builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 builder.Services.AddSingleton<SensorDataState>();
 builder.Services.AddHostedService<MachineSimulatorService>();
+
+// STEP 1 Learning:
+// Add SignalR service to dependency injection container.
+// Without this → hubs do not work.
+builder.Services.AddSignalR();
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -25,5 +31,12 @@ app.UseAntiforgery();
 
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
+
+// STEP 1 Learning:
+// Map realtime endpoint.
+//
+// Client later connects:
+// /machinehub
+app.MapHub<DigitalTwinSimulator.Hubs.MachineHub>("/machinehub");
 
 app.Run();
