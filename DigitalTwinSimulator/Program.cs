@@ -8,7 +8,8 @@ builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 builder.Services.AddSingleton<SensorDataState>();
 builder.Services.AddHostedService<MachineSimulatorService>();
-
+builder.Services.Configure<SimulatorOptions>(
+    builder.Configuration.GetSection("Simulator"));
 // STEP 1 Learning:
 // Add SignalR service to dependency injection container.
 // Without this → hubs do not work.

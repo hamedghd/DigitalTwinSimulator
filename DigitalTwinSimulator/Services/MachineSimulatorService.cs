@@ -1,5 +1,6 @@
-﻿using Microsoft.Extensions.Hosting;
-using DigitalTwinSimulator.Models;
+﻿using DigitalTwinSimulator.Models;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Options;
 
 namespace DigitalTwinSimulator.Services
 {
@@ -8,11 +9,12 @@ namespace DigitalTwinSimulator.Services
         private readonly Random _random = new();
         private readonly SensorDataState? _state;
         private readonly ILogger<MachineSimulatorService> _logger;
-
-        public MachineSimulatorService(SensorDataState state, ILogger<MachineSimulatorService> logger)
+        private readonly IOptions<SimulatorOptions> _options;
+        public MachineSimulatorService(SensorDataState state, ILogger<MachineSimulatorService> logger, IOptions<SimulatorOptions> options)
         {
             _state = state;
             _logger = logger;
+            _options = options;
         }
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
@@ -21,10 +23,10 @@ namespace DigitalTwinSimulator.Services
                 // Simulate machine data generation
                 var sensorData = new SensorData
                 {
-                    Temperature = Math.Round(NextDouble(20, 100), 2),
-                    Pressure = Math.Round(NextDouble(1, 10), 2),
-                    Vibration = Math.Round(NextDouble(0, 5), 2),
-                    Rpm = _random.Next(1000, 5000)
+                    Temperature = Math.Round(NextDouble((double)_options.Value.Temperature.Min, (double)_options.Value.Temperature.Max), 2),
+                    Pressure = Math.Round(NextDouble((double)_options.Value.Pressure.Min, (double)_options.Value.Pressure.Max),2),
+                    Vibration = Math.Round(NextDouble((double)_options.Value.Vibration.Min, (double)_options.Value.Vibration.Max), 2),
+                    Rpm = _random.Next((int)_options.Value.Rpm.Min, (int)_options.Value.Rpm.Max)
                 };
 
 
@@ -44,7 +46,7 @@ namespace DigitalTwinSimulator.Services
                         );
                 }
                 // Wait for a short period before generating the next data point
-                await Task.Delay(2000, stoppingToken);
+                await Task.Delay(TimeSpan.FromSeconds(_options.Value.IntervalSeconds), stoppingToken);
             }
         }
 
