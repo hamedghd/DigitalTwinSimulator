@@ -20,11 +20,10 @@ namespace DigitalTwinSimulator.Services
             {
                 // Simulate machine data generation
                 var sensorData = new SensorData
-                { 
-                    Timestamp = DateTime.UtcNow,
-                    Temperature = NextDouble(20, 100),
-                    Pressure = NextDouble(1, 10),
-                    Vibration = NextDouble(0, 5),
+                {
+                    Temperature = Math.Round(NextDouble(20, 100), 2),
+                    Pressure = Math.Round(NextDouble(1, 10), 2),
+                    Vibration = Math.Round(NextDouble(0, 5), 2),
                     Rpm = _random.Next(1000, 5000)
                 };
 
