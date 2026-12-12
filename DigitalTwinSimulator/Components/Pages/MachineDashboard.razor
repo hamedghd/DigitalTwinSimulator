@@ -18,6 +18,9 @@ else
         <p><strong>Pressure:</strong> @SensorState.CurrentData.Pressure bar</p>
         <p><strong>Vibration:</strong> @SensorState.CurrentData.Vibration mm/s</p>
         <p><strong>RPM:</strong> @SensorState.CurrentData.Rpm</p>
+        @*teporarily checking if the data is being stored correctly*@
+        @*The stored number will climb by 1 and stay unchanged at HistorySize*@
+        <p>Readings stored: @SensorState.GetHistory().Count</p>
     </div>
 }
 
