@@ -1,0 +1,86 @@
+﻿@using System.Globalization
+@using DigitalTwinSimulator.Models
+
+@* Reusable live chart for ONE sensor.
+   It draws the readings in Data as an SVG line. Which value is plotted is chosen
+   by the Selector. The history holds only the last MaxPoints readings, so once it
+   is full the line appears to scroll to the left. *@
+
+<div style="margin-bottom:1.5rem;">
+    <h4>@Title (@Unit)</h4>
+
+    @* Show the latest value, but only if there is at least one reading *@
+    @if (Data.Count > 0)
+    {
+        <p>Current: <strong>@Selector(Data[^1]).ToString("F1") @Unit</strong></p>
+    }
+
+    <div style="display:flex; align-items:stretch; gap:8px;">
+
+        @* Left column: max label at the top, min label at the bottom *@
+        <div style="display:flex; flex-direction:column; justify-content:space-between; min-width:50px; text-align:right;">
+            <span>@Max.ToString("0.#")</span>
+            <span>@Min.ToString("0.#")</span>
+        </div>
+
+        <svg viewBox="0 0 @Width @Height" style="flex:1; display:block; border:1px solid #ccc;">
+            @* A line needs at least 2 points *@
+            @if (Data.Count >= 2)
+            {
+                <polyline points="@BuildPoints()" fill="none" stroke="@Color" stroke-width="2" />
+            }
+        </svg>
+    </div>
+</div>
+
+@code {
+    // Size of the SVG coordinate system (not pixels on screen; viewBox scales it)
+    private const double Width = 600;
+    private const double Height = 200;
+
+    // The readings to draw (oldest first)
+    [Parameter, EditorRequired]
+    public IReadOnlyList<SensorData> Data { get; set; } = Array.Empty<SensorData>();
+
+    // "How to get the value from one reading", e.g. d => d.Temperature
+    [Parameter, EditorRequired]
+    public Func<SensorData, double> Selector { get; set; } = _ => 0;
+
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter, EditorRequired] public string Unit { get; set; } = "";
+
+    // The value range of the Y axis
+    [Parameter] public double Min { get; set; }
+    [Parameter] public double Max { get; set; } = 1;
+
+    // How many points fit across the chart (use HistorySize)
+    [Parameter] public int MaxPoints { get; set; } = 60;
+
+    [Parameter] public string Color { get; set; } = "steelblue";
+
+    private string BuildPoints()
+    {
+        // Protect against division by zero
+        double range = Max - Min;
+        if (range <= 0) range = 1;
+        int gaps = Math.Max(1, MaxPoints - 1);
+
+        var points = new List<string>();
+
+        for (int i = 0; i < Data.Count; i++)
+        {
+            // X: spread the points evenly from the left edge to the right edge
+            double x = i * Width / gaps;
+
+            // Y: first normalize the value to 0..1 (Clamp keeps it inside the range),
+            // then scale to pixels and flip, because SVG's y axis points down
+            double fraction = Math.Clamp((Selector(Data[i]) - Min) / range, 0, 1);
+            double y = Height - fraction * Height;
+
+            // InvariantCulture: SVG needs "45.5", not "45,5" (German culture)
+            points.Add($"{x.ToString(CultureInfo.InvariantCulture)},{y.ToString(CultureInfo.InvariantCulture)}");
+        }
+
+        return string.Join(" ", points);
+    }
+}

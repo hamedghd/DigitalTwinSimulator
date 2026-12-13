@@ -1,7 +1,9 @@
 ﻿@page "/dashboard"
+@using Microsoft.Extensions.Options
 @rendermode InteractiveServer
 @implements IDisposable
 @inject DigitalTwinSimulator.Services.SensorDataState SensorState
+@inject IOptions<SimulatorOptions> Options
 
 
 <h3>Machine Dashboard</h3>
@@ -23,18 +25,51 @@ else
         <p>Readings stored: @SensorState.GetHistory().Count</p>
     </div>
 }
+@{
+    // Take one snapshot per render, so all charts show the same moment
+    var history = SensorState.GetHistory();
+    var o = Options.Value;
+}
+@* Live temperature chart.
+   Draws the readings stored in the history as a line (SVG polyline).
+   The history keeps only the last N readings (HistorySize). Once it is full,
+   each new reading pushes the oldest one out, so the line appears to scroll to the left. *@
+
+<SensorChart Title="Temperature" Unit="°C"
+             Data="history" Selector="@(d => d.Temperature)"
+             Min="o.Temperature.Min" Max="o.Temperature.Max"
+             MaxPoints="o.HistorySize" Color="tomato" />
+
+<SensorChart Title="Pressure" Unit="bar"
+             Data="history" Selector="@(d => d.Pressure)"
+             Min="o.Pressure.Min" Max="o.Pressure.Max"
+             MaxPoints="o.HistorySize" />
+
+<SensorChart Title="Vibration" Unit="mm/s"
+             Data="history" Selector="@(d => d.Vibration)"
+             Min="o.Vibration.Min" Max="o.Vibration.Max"
+             MaxPoints="o.HistorySize" Color="seagreen" />
+
+<SensorChart Title="Speed" Unit="RPM"
+             Data="history" Selector="@(d => d.Rpm)"
+             Min="o.Rpm.Min" Max="o.Rpm.Max"
+             MaxPoints="o.HistorySize" Color="darkorange" />
+
 
 @code {
+    // 1. Subscribe when the page opens
     protected override void OnInitialized()
     {
         SensorState.OnChange += OnSensorDataChanged;
     }
 
+    // 2. React when the state shouts "OnChange"
     private async void OnSensorDataChanged()
     {
         await InvokeAsync(StateHasChanged);
     }
 
+    // 3. Unsubscribe when the page closes
     public void Dispose()
     {
         SensorState.OnChange -= OnSensorDataChanged;
