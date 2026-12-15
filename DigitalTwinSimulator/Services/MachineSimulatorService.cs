@@ -10,24 +10,41 @@ namespace DigitalTwinSimulator.Services
         private readonly SensorDataState? _state;
         private readonly ILogger<MachineSimulatorService> _logger;
         private readonly IOptions<SimulatorOptions> _options;
+
+        // The simulator needs to remember the last value of each sensor to simulate a more realistic behavior.
+        private double _temperature;
+        private double _pressure;
+        private double _vibration;
+        private double _rpm;
+
         public MachineSimulatorService(SensorDataState state, ILogger<MachineSimulatorService> logger, IOptions<SimulatorOptions> options)
         {
             _state = state;
             _logger = logger;
             _options = options;
+            // Initialize the sensor values to the midpoint of their respective ranges
+            _temperature = (_options.Value.Temperature.Min + _options.Value.Temperature.Max) / 2;
+            _pressure = (_options.Value.Pressure.Min + _options.Value.Pressure.Max) / 2;
+            _vibration = (_options.Value.Vibration.Min + _options.Value.Vibration.Max) / 2;
+            _rpm = (_options.Value.Rpm.Min + _options.Value.Rpm.Max) / 2;
         }
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
             while (!stoppingToken.IsCancellationRequested)
             {
+                // Update the sensor values using the NextValue method to simulate realistic changes
+                _temperature = NextValue(_temperature, _options.Value.Temperature);
+                _pressure = NextValue(_pressure, _options.Value.Pressure);
+                _vibration = NextValue(_vibration, _options.Value.Vibration);
+                _rpm = NextValue(_rpm, _options.Value.Rpm);
+
                 // Simulate machine data generation
                 var sensorData = new SensorData
                 {
-                    Temperature = Math.Round(NextDouble((double)_options.Value.Temperature.Min, (double)_options.Value.Temperature.Max), 2),
-                    Pressure = Math.Round(NextDouble((double)_options.Value.Pressure.Min, (double)_options.Value.Pressure.Max),2),
-                    Vibration = Math.Round(NextDouble((double)_options.Value.Vibration.Min, (double)_options.Value.Vibration.Max), 2),
-                    Rpm = _random.Next((int)_options.Value.Rpm.Min, (int)_options.Value.Rpm.Max)
-                };
+                    Temperature = Math.Round(_temperature, 2),
+                    Pressure = Math.Round(_pressure, 2),
+                    Vibration = Math.Round(_vibration, 2),
+                    Rpm = (int)_rpm                };
 
 
                 // update the shared state
@@ -54,6 +71,21 @@ namespace DigitalTwinSimulator.Services
         private double NextDouble(double min, double max)
         {
             return min + _random.NextDouble() * (max - min);
+        }
+
+        private double NextValue(double current, ValueRange range)
+        {
+            // The biggest allowed change in one step
+            double maxStep = (range.Max - range.Min) * _options.Value.MaxChangePercent / 100;
+
+            // _random.NextDouble() is between 0 and 1.
+            // Multiplying by 2 and subtracting 1 turns it into a number between -1 and +1,
+            // so the value can go both up and down.
+            double change = (_random.NextDouble() * 2 - 1) * maxStep;
+
+            // Math.Clamp keeps the result between Min and Max
+            return Math.Clamp(current + change, range.Min, range.Max);
+
         }
     }
 }
