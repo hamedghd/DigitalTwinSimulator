@@ -7,7 +7,6 @@
         public double Pressure { get; set; }
         public double Vibration { get; set; }
         public int Rpm { get; set; }
-
-
+        public MachineStatus Status { get; set; } = MachineStatus.Running;
     }
 }

@@ -44,7 +44,8 @@ namespace DigitalTwinSimulator.Services
                     Temperature = Math.Round(_temperature, 2),
                     Pressure = Math.Round(_pressure, 2),
                     Vibration = Math.Round(_vibration, 2),
-                    Rpm = (int)_rpm                };
+                    Rpm = (int)_rpm,                
+                    Status = GetStatus(_temperature, _vibration)};
 
 
                 // update the shared state
@@ -61,6 +62,7 @@ namespace DigitalTwinSimulator.Services
                         sensorData.Vibration,
                         sensorData.Rpm
                         );
+                    _logger.LogWarning("Machine status: {Status}", sensorData.Status);
                 }
                 // Wait for a short period before generating the next data point
                 await Task.Delay(TimeSpan.FromSeconds(_options.Value.IntervalSeconds), stoppingToken);
@@ -86,6 +88,23 @@ namespace DigitalTwinSimulator.Services
             // Math.Clamp keeps the result between Min and Max
             return Math.Clamp(current + change, range.Min, range.Max);
 
+        }
+
+        // Decides the machine status from the current values
+        private MachineStatus GetStatus(double temperature, double vibration)
+        {
+            // Check the most serious case first
+            if (temperature >= _options.Value.TemperatureFault || vibration >= _options.Value.VibrationFault)
+            {
+                return MachineStatus.Fault;
+            }
+
+            // Check the less serious case afterwards
+            if (temperature >= _options.Value.TemperatureWarning || vibration >= _options.Value.VibrationWarning)
+            {
+                return MachineStatus.Warning;
+            }
+            return MachineStatus.Running;
         }
     }
 }

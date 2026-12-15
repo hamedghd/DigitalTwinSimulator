@@ -1,4 +1,5 @@
 ﻿@page "/dashboard"
+@using DigitalTwinSimulator.Models
 @using Microsoft.Extensions.Options
 @rendermode InteractiveServer
 @implements IDisposable
@@ -15,6 +16,14 @@
 else
 {
     <div>
+        @{
+            var status = SensorState.CurrentData.Status;
+        }
+        <p style="display:inline-block; padding:8px 12px; border-radius:6px; color:white; background:@GetStatusColor(status);"><strong>Machine status: @status</strong></p>
+        @if (status != MachineStatus.Running)
+        {
+        <p><strong>Alert:</strong> the machine needs attention.</p>
+        }
         <p><strong>Timestamp:</strong> @SensorState.CurrentData.Timestamp</p>
         <p><strong>Temperature:</strong> @SensorState.CurrentData.Temperature °C</p>
         <p><strong>Pressure:</strong> @SensorState.CurrentData.Pressure bar</p>
@@ -73,5 +82,19 @@ else
     public void Dispose()
     {
         SensorState.OnChange -= OnSensorDataChanged;
+    }
+
+    // Chooses the badge color for a status
+    private string GetStatusColor(MachineStatus status)
+    {
+        switch (status)
+        {
+            case MachineStatus.Warning:
+                return "orange";
+            case MachineStatus.Fault:
+                return "red";
+            default:
+                return "green";
+        }
     }
 }
