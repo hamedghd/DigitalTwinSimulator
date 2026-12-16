@@ -1,4 +1,6 @@
-﻿using DigitalTwinSimulator.Models;
+﻿using DigitalTwinSimulator.Data;
+using DigitalTwinSimulator.Models;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 
@@ -10,6 +12,7 @@ namespace DigitalTwinSimulator.Services
         private readonly SensorDataState? _state;
         private readonly ILogger<MachineSimulatorService> _logger;
         private readonly IOptions<SimulatorOptions> _options;
+        private readonly IDbContextFactory<AppDbContext> _dbFactory;
 
         // The simulator needs to remember the last value of each sensor to simulate a more realistic behavior.
         private double _temperature;
@@ -17,11 +20,17 @@ namespace DigitalTwinSimulator.Services
         private double _vibration;
         private double _rpm;
 
-        public MachineSimulatorService(SensorDataState state, ILogger<MachineSimulatorService> logger, IOptions<SimulatorOptions> options)
+        public MachineSimulatorService(
+            SensorDataState state, 
+            ILogger<MachineSimulatorService> logger, 
+            IOptions<SimulatorOptions> options,
+            IDbContextFactory<AppDbContext> dbFactory)
         {
             _state = state;
             _logger = logger;
             _options = options;
+            _dbFactory = dbFactory;
+
             // Initialize the sensor values to the midpoint of their respective ranges
             _temperature = (_options.Value.Temperature.Min + _options.Value.Temperature.Max) / 2;
             _pressure = (_options.Value.Pressure.Min + _options.Value.Pressure.Max) / 2;
@@ -51,6 +60,19 @@ namespace DigitalTwinSimulator.Services
 
                 // update the shared state
                 _state.CurrentData = sensorData;
+
+                try
+                {
+                    // Create a short-lived DbContext, save the reading, dispose it
+                    await using var db = await _dbFactory.CreateDbContextAsync(stoppingToken);
+                    db.SensorReadings.Add(sensorData);
+                    await db.SaveChangesAsync(stoppingToken);
+                }
+                catch (Exception ex)
+                {
+                    // A database problem should not stop the simulator
+                    _logger.LogError(ex, "Could not save the sensor reading");
+                }
 
                 // Log the generated sensor data
                 if (sensorData != null)

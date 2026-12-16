@@ -1,5 +1,7 @@
 using DigitalTwinSimulator.Components;
+using DigitalTwinSimulator.Data;
 using DigitalTwinSimulator.Services;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -14,6 +16,8 @@ builder.Services.Configure<SimulatorOptions>(
 // Add SignalR service to dependency injection container.
 // Without this → hubs do not work.
 builder.Services.AddSignalR();
+builder.Services.AddDbContextFactory<AppDbContext>(options =>
+    options.UseSqlite(builder.Configuration.GetConnectionString("Default")));
 
 var app = builder.Build();
 
