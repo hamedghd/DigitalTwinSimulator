@@ -34,4 +34,10 @@ app.UseAntiforgery();
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 
+// Create or update the database when the app starts
+var dbFactory = app.Services.GetRequiredService<IDbContextFactory<AppDbContext>>();
+using (var db = dbFactory.CreateDbContext())
+{
+    db.Database.Migrate();
+}
 app.Run();
