@@ -1,0 +1,85 @@
+﻿.home {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+/* As many columns as fit, each at least 220px wide (or full width on small screens) */
+.cards-container {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.cards {
+    display: flex;
+    flex-direction: column;
+    border-radius: var(--radius-card);
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    padding: 12px;
+}
+
+.page-topic {
+    color: var(--color-accent);
+    font-weight: bold;
+}
+
+.dashboard-title {
+    font-size: 24px;
+    font-weight: bold;
+}
+
+.page-text {
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.page-subtitle {
+    font-size: 20px;
+    font-weight: bold;
+}
+
+.order-badge {
+    width: 24px;
+    height: 24px;
+    border: 2px solid var(--color-accent);
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 12px;
+    line-height: 1;
+    margin-bottom: 6px;
+}
+
+.skills {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.skill-badge {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    padding: 6px 12px;
+    border-radius: 24px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+/* Medium screens: 2 cards per row */
+@media (max-width: 1000px) {
+    .cards-container {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* Phones: cards one per row */
+@media (max-width: 480px) {
+    .cards-container {
+        grid-template-columns: 1fr;
+    }
+}

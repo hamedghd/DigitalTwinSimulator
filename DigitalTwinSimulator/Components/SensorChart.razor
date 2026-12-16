@@ -6,30 +6,57 @@
    by the Selector. The history holds only the last MaxPoints readings, so once it
    is full the line appears to scroll to the left. *@
 
-<div style="margin-bottom:1.5rem;">
-    <h4>@Title (@Unit)</h4>
-
-    @* Show the latest value, but only if there is at least one reading *@
-    @if (Data.Count > 0)
-    {
-        <p>Current: <strong>@Selector(Data[^1]).ToString("F1") @Unit</strong></p>
-    }
-
-    <div style="display:flex; align-items:stretch; gap:8px;">
-
-        @* Left column: max label at the top, min label at the bottom *@
-        <div style="display:flex; flex-direction:column; justify-content:space-between; min-width:50px; text-align:right;">
-            <span>@Max.ToString("0.#")</span>
-            <span>@Min.ToString("0.#")</span>
+<div>
+    <div class="card-top">
+        <div class="left">
+            @Title
         </div>
-
-        <svg viewBox="0 0 @Width @Height" style="flex:1; display:block; border:1px solid #ccc;">
-            @* A line needs at least 2 points *@
-            @if (Data.Count >= 2)
+        <div class="right muted text-small">
+            @* Show the latest value, but only if there is at least one reading *@
+            @if (Data.Count > 0)
             {
-                <polyline points="@BuildPoints()" fill="none" stroke="@Color" stroke-width="2" />
+                @Selector(Data[^1]).ToString("F1") @Unit
             }
+        </div>
+    </div>
+
+    <div class="card-middle">
+
+       <svg class="svg-chart" viewBox="0 0 @Width @Height">
+
+            <svg class="svg-chart" viewBox="0 0 @Width @Height">
+
+                @* Top border *@
+                <line x1="0" y1="1" x2="@Width" y2="1"
+                      stroke="#ccc" stroke-width="1" />
+
+                @* Middle line *@
+                <line x1="0" y1="100" x2="@Width" y2="100"
+                      stroke="#ccc" stroke-width="1" />
+
+                @* Bottom border *@
+                <line x1="0" y1="@(Height - 1)" x2="@Width" y2="@(Height - 1)"
+                      stroke="#ccc" stroke-width="1" />
+
+                @* Sensor data line *@
+                @if (Data.Count >= 2)
+                {
+                    <polyline points="@BuildPoints()"
+                              fill="none"
+                              stroke="@Color"
+                              stroke-width="2" />
+                }
+
+            </svg>
         </svg>
+    </div>
+    <div class="card-bottom">
+        <div class="left muted text-small">
+            2 min ago
+        </div>
+        <div class="right muted text-small">
+            now
+        </div>
     </div>
 </div>
 

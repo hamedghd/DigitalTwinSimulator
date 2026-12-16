@@ -3,98 +3,192 @@
 @using Microsoft.Extensions.Options
 @rendermode InteractiveServer
 @implements IDisposable
+
 @inject DigitalTwinSimulator.Services.SensorDataState SensorState
 @inject IOptions<SimulatorOptions> Options
 
+@{
+    // Take one snapshot per render
+    var currentData = SensorState.CurrentData;
+    var history = SensorState.GetHistory();
+    var o = Options.Value;
+    var status = currentData?.Status;
+}
 
-<h3>Machine Dashboard</h3>
+<div class="dashboard-header">
+    <div class="left">
+        <p class="dashboard-title">Machine Dashboard</p>
+        <p class="dashboard-update text-small muted">
+            Last update: @(currentData?.Timestamp.ToLocalTime().ToString("HH:mm:ss"))
+            (refreshes every @o.IntervalSeconds seconds)
+        </p>
+    </div>
 
-@if (SensorState.CurrentData == null)
+    <div class="right">
+        <div class="status-badge @GetStatusColor(status)">
+            <span class="status-dot @GetStatusDotColor(status)"></span>
+            <strong>@(status?.ToString() ?? "No data")</strong>
+        </div>
+    </div>
+</div>
+
+@if (currentData == null)
 {
     <p>No data yet...</p>
 }
 else
 {
-    <div>
-        @{
-            var status = SensorState.CurrentData.Status;
-        }
-        <p style="display:inline-block; padding:8px 12px; border-radius:6px; color:white; background:@GetStatusColor(status);"><strong>Machine status: @status</strong></p>
-        @if (status != MachineStatus.Running)
-        {
-        <p><strong>Alert:</strong> the machine needs attention.</p>
-        }
-        <p><strong>Timestamp:</strong> @SensorState.CurrentData.Timestamp</p>
-        <p><strong>Temperature:</strong> @SensorState.CurrentData.Temperature °C</p>
-        <p><strong>Pressure:</strong> @SensorState.CurrentData.Pressure bar</p>
-        <p><strong>Vibration:</strong> @SensorState.CurrentData.Vibration mm/s</p>
-        <p><strong>RPM:</strong> @SensorState.CurrentData.Rpm</p>
-        @*teporarily checking if the data is being stored correctly*@
-        @*The stored number will climb by 1 and stay unchanged at HistorySize*@
-        <p>Readings stored: @SensorState.GetHistory().Count</p>
+    @* Dashboard cards *@
+    <div class="cards-container">
+
+        <div class="cards">
+            <p class="text-small muted">Temperature</p>
+            <p class="value">@currentData.Temperature <span class="muted text-small">°C</span></p>
+            <div class="progress-track">
+                <div class="progress-fill"
+                     style="width:@GetPercent(currentData.Temperature, o.Temperature)%; background:var(--color-temperature);">
+                </div>
+            </div>
+        </div>
+
+        <div class="cards">
+            <p class="text-small muted">Pressure</p>
+            <p class="value">@currentData.Pressure <span class="muted text-small">bar</span></p>
+            <div class="progress-track">
+                <div class="progress-fill"
+                     style="width:@GetPercent(currentData.Pressure, o.Pressure)%; background:var(--color-pressure);">
+                </div>
+            </div>
+        </div>
+
+        <div class="cards">
+            <p class="text-small muted">Vibration</p>
+            <p class="value">@currentData.Vibration <span class="muted text-small">mm/s</span></p>
+            <div class="progress-track">
+                <div class="progress-fill"
+                     style="width:@GetPercent(currentData.Vibration, o.Vibration)%; background:var(--color-vibration);">
+                </div>
+            </div>
+        </div>
+
+        <div class="cards">
+            <p class="text-small muted">Speed</p>
+            <p class="value">@currentData.Rpm <span class="muted text-small">rpm</span></p>
+            <div class="progress-track">
+                <div class="progress-fill"
+                     style="width:@GetPercent(currentData.Rpm, o.Rpm)%; background:var(--color-speed);">
+                </div>
+            </div>
+        </div>
+
     </div>
 }
-@{
-    // Take one snapshot per render, so all charts show the same moment
-    var history = SensorState.GetHistory();
-    var o = Options.Value;
-}
-@* Live temperature chart.
-   Draws the readings stored in the history as a line (SVG polyline).
-   The history keeps only the last N readings (HistorySize). Once it is full,
-   each new reading pushes the oldest one out, so the line appears to scroll to the left. *@
 
-<SensorChart Title="Temperature" Unit="°C"
-             Data="history" Selector="@(d => d.Temperature)"
-             Min="o.Temperature.Min" Max="o.Temperature.Max"
-             MaxPoints="o.HistorySize" Color="tomato" />
+@* Live sensor charts *@
+<div class="chart-container">
 
-<SensorChart Title="Pressure" Unit="bar"
-             Data="history" Selector="@(d => d.Pressure)"
-             Min="o.Pressure.Min" Max="o.Pressure.Max"
-             MaxPoints="o.HistorySize" />
+    <div class="cards">
+        <SensorChart Title="Temperature"
+                     Unit="°C"
+                     Data="@history"
+                     Selector="@(d => d.Temperature)"
+                     Min="@o.Temperature.Min"
+                     Max="@o.Temperature.Max"
+                     MaxPoints="@o.HistorySize"
+                     Color="var(--color-temperature)" />
+    </div>
 
-<SensorChart Title="Vibration" Unit="mm/s"
-             Data="history" Selector="@(d => d.Vibration)"
-             Min="o.Vibration.Min" Max="o.Vibration.Max"
-             MaxPoints="o.HistorySize" Color="seagreen" />
+    <div class="cards">
+        <SensorChart Title="Pressure"
+                     Unit="bar"
+                     Data="@history"
+                     Selector="@(d => d.Pressure)"
+                     Min="@o.Pressure.Min"
+                     Max="@o.Pressure.Max"
+                     MaxPoints="@o.HistorySize"
+                     Color="var(--color-pressure)" />
+    </div>
 
-<SensorChart Title="Speed" Unit="RPM"
-             Data="history" Selector="@(d => d.Rpm)"
-             Min="o.Rpm.Min" Max="o.Rpm.Max"
-             MaxPoints="o.HistorySize" Color="darkorange" />
+    <div class="cards">
+        <SensorChart Title="Vibration"
+                     Unit="mm/s"
+                     Data="@history"
+                     Selector="@(d => d.Vibration)"
+                     Min="@o.Vibration.Min"
+                     Max="@o.Vibration.Max"
+                     MaxPoints="@o.HistorySize"
+                     Color="var(--color-vibration)" />
+    </div>
 
+    <div class="cards">
+        <SensorChart Title="Speed"
+                     Unit="RPM"
+                     Data="@history"
+                     Selector="@(d => d.Rpm)"
+                     Min="@o.Rpm.Min"
+                     Max="@o.Rpm.Max"
+                     MaxPoints="@o.HistorySize"
+                     Color="var(--color-speed)" />
+    </div>
+
+</div>
 
 @code {
-    // 1. Subscribe when the page opens
+
+    // Subscribe when the page opens
     protected override void OnInitialized()
     {
         SensorState.OnChange += OnSensorDataChanged;
     }
 
-    // 2. React when the state shouts "OnChange"
+    // React when new sensor data arrives
     private async void OnSensorDataChanged()
     {
         await InvokeAsync(StateHasChanged);
     }
 
-    // 3. Unsubscribe when the page closes
+    // Unsubscribe when the page closes
     public void Dispose()
     {
         SensorState.OnChange -= OnSensorDataChanged;
     }
 
-    // Chooses the badge color for a status
-    private string GetStatusColor(MachineStatus status)
+    // Choose status badge color
+    private string GetStatusColor(MachineStatus? status)
     {
-        switch (status)
+        return status switch
         {
-            case MachineStatus.Warning:
-                return "orange";
-            case MachineStatus.Fault:
-                return "red";
-            default:
-                return "green";
-        }
+            MachineStatus.Running => "status-running",
+            MachineStatus.Warning => "status-warning",
+            MachineStatus.Fault => "status-fault",
+            _ => ""
+        };
+    }
+
+    private string GetStatusDotColor(MachineStatus? status)
+    {
+        return status switch
+        {
+            MachineStatus.Running => "status-dot-running",
+            MachineStatus.Warning => "status-dot-warning",
+            MachineStatus.Fault => "status-dot-fault",
+            _ => ""
+        };
+    }
+
+    // Calculate progress percentage
+    private int GetPercent(double? value, ValueRange? range)
+    {
+        if (!value.HasValue || range == null)
+            return 0;
+
+        double span = range.Max - range.Min;
+
+        if (span <= 0)
+            return 0;
+
+        double percent = (value.Value - range.Min) / span * 100;
+
+        return (int)Math.Clamp(percent, 0, 100);
     }
 }

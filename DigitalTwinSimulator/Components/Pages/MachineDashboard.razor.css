@@ -1,0 +1,132 @@
+﻿.dashboard-header {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap; /* the badge moves below the title on narrow screens */
+    justify-content: space-between; /* title on the left, badge on the right */
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    margin-top: 20px;
+}
+
+.dashboard-title {
+    font-size: 24px;
+    font-weight: bold;
+}
+
+/* As many columns as fit, each at least 220px wide (or full width on small screens) */
+.cards-container {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.cards {
+    display: flex;
+    flex-direction: column;
+    min-width: 0; /* lets a wide chart shrink instead of stretching the grid */
+    border-radius: var(--radius-card);
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    padding: 12px;
+}
+
+.value {
+    font-size: 20px;
+    color: var(--color-text);
+}
+
+/* The gray bar: the whole range from min to max */
+.progress-track {
+    height: 6px;
+    border-radius: var(--radius-card);
+    background: var(--color-border);
+    overflow: hidden; /* keeps the fill inside the rounded ends */
+}
+
+/* The colored part: how far the value is between min and max */
+.progress-fill {
+    height: 100%;
+    transition: width 0.5s;
+}
+
+/* 2 columns on wide screens, 1 on narrow screens */
+.chart-container {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 20px;
+}
+
+/* Default look (used when there is no data); the status classes below override it */
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 24px;
+    border-radius: 24px;
+    border: 1px solid var(--color-border);
+    background-color: var(--color-surface);
+    color: var(--color-text-muted);
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.status-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-right: 6px;
+    background-color: var(--color-text-muted);
+}
+
+.status-dot-running {
+    background-color: var(--status-running-dot);
+}
+
+.status-dot-warning {
+    background-color: var(--status-warning-dot);
+}
+
+.status-dot-fault {
+    background-color: var(--status-fault-dot);
+}
+
+.status-running {
+    border-color: var(--status-running-border);
+    color: var(--status-running-text);
+    background-color: var(--status-running-bg);
+}
+
+.status-warning {
+    border-color: var(--status-warning-border);
+    color: var(--status-warning-text);
+    background-color: var(--status-warning-bg);
+}
+
+.status-fault {
+    border-color: var(--status-fault-border);
+    color: var(--status-fault-text);
+    background-color: var(--status-fault-bg);
+}
+
+/* Medium screens: 2 cards per row */
+@media (max-width: 1000px) {
+    .cards-container {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* Narrow screens: charts one per row */
+@media (max-width: 900px) {
+    .chart-container {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Phones: cards one per row */
+@media (max-width: 480px) {
+    .cards-container {
+        grid-template-columns: 1fr;
+    }
+}

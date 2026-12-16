@@ -2,8 +2,63 @@
 
 <PageTitle>Home</PageTitle>
 
-<h1>DigitalTwinSimulator</h1>
+<div class="home">
+    <div class="cards">
+        <div class="page-topic text-small">LEARNING PROJECT</div>
+        <div class="dashboard-title">DigitalTwinSimulator</div>
+        <div class="page-text muted">
+            A simulated industrial machine whose sensor data you can watch live:
+            temperature, pressure, vibration and speed, plus a status that tells you when something is wrong.
+        </div>
+    </div>
 
-A small Blazor Server app that simulates a machine and shows its sensor data live in the browser.
+    <div class="cards">
+        <div class="page-subtitle">What is a digital twin?</div>
+        <div class="page-text muted">
+            A digital twin is a virtual copy of a real machine. It receives the machine's sensor data, shows its current state and can judge it, for example by raising a warning when the temperature gets too high. In this project a simulator plays the role of the real machine.
+        </div>
+    </div>
 
-<a href="dashboard">Open the dashboard</a>
+    <div class="page-subtitle">How it works</div>
+    <div class="cards-container">
+        <div class="cards">
+            <span class="order-badge">1</span>
+            <div class="page-subtitle">Simulator</div>
+            <div class="page-text muted">
+                A background service creates a new reading every 2 seconds. The values change gradually, like on a real machine.
+            </div>
+        </div>
+        <div class="cards">
+            <span class="order-badge">2</span>
+            <div class="page-subtitle">Shared state</div>
+            <div class="page-text muted">
+                Keeps the latest reading and the last 60 readings, and tells the pages whenever something changed.
+            </div>
+        </div>
+        <div class="cards">
+            <span class="order-badge">3</span>
+            <div class="page-subtitle">Live dashboard</div>
+            <div class="page-text muted">
+                Shows current values, charts and the machine status: Running, Warning or Fault. No page refresh needed.
+            </div>
+        </div>
+        <div class="cards">
+            <span class="order-badge">4</span>
+            <div class="page-subtitle">Database</div>
+            <div class="page-text muted">
+                Every reading is saved in a SQLite database, so the data survives a restart.
+            </div>
+        </div>
+    </div>
+
+    <div class="cards">
+        <div class="page-subtitle">Built with</div>
+        <div class="skills">
+            <div class="skill-badge">.NET 8</div>
+            <div class="skill-badge">Blazor Server</div>
+            <div class="skill-badge">Entity Framework Core</div>
+            <div class="skill-badge">SQLite</div>
+            <div class="skill-badge">SVG charts</div>
+        </div>
+    </div>
+</div>
