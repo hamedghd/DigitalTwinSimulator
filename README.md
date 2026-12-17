@@ -5,7 +5,7 @@ its sensor data in a live dashboard. A background service plays the role of the
 machine, a shared state distributes the readings, and every reading is stored
 in a SQLite database.
 
-![Dashboard](wwwroot/Docs/Dashboard.png)
+![Dashboard](DigitalTwinSimulator/wwwroot/Docs/Dashboard.png)
 
 ## Features
 
